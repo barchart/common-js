@@ -1403,15 +1403,15 @@ function buildSocketRequestHandler(channel, requestInfo, socket) {
 	return async (request) => {
 		const sequence = sequencer++;
 
-		const requestId = request.requestId;
+		if (!is.object(request) || !is.string(request.requestId)) {
+			logger.warn('Ignoring malformed socket.io request from [', socket.id, '] on', channel, '(', sequence, '), a "requestId" property is expected');
 
-		if (!is.string(requestId)) {
-			throw new Error('Unable to process socket.io request. A "requestId" property is expected.');
+			return;
 		}
 
-		logger.debug('Processing starting for socket.io request from [', socket.id ,'] on', channel, '(', sequence, ')');
-
 		try {
+			logger.debug('Processing starting for socket.io request from [', socket.id ,'] on', channel, '(', sequence, ')');
+
 			let validationData;
 
 			if (request.context) {
