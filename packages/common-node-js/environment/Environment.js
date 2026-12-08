@@ -2,7 +2,7 @@ import * as assert from '@barchart/common-js/lang/assert.js';
 import * as is from '@barchart/common-js/lang/is.js';
 import * as object from '@barchart/common-js/lang/object.js';
 
-import configurator from 'node-yaml-config';
+import { load as loadConfiguration } from 'node-yaml-config';
 import path from 'path';
 
 let instance = null;
@@ -166,5 +166,5 @@ export default class Environment {
 }
 
 function readConfigurationFile(applicationPath, filePath, name) {
-	return configurator.load(path.resolve(applicationPath, filePath), name);
+	return loadConfiguration(path.resolve(applicationPath, filePath), name);
 }

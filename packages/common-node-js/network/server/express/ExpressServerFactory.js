@@ -20,7 +20,7 @@ import S3Provider from './../../../aws/S3Provider.js';
 import bodyParser from 'body-parser';
 import clientSessions from 'client-sessions';
 import express from 'express';
-import expressHandlebars from 'express-handlebars';
+import { engine as handlebarsEngine } from 'express-handlebars';
 import http from 'http';
 import https from 'https';
 import log4js from 'log4js';
@@ -31,6 +31,24 @@ import querystring from 'querystring';
 import { Server as SocketIOServer } from 'socket.io';
 
 const logger = log4js.getLogger('common-node/network/server/express/ExpressServerFactory');
+
+// 2026/12/08, BRI. Preserves the behavior of the socket.io 2.x server (used through version
+// 4.x of @barchart/common-node-js), so that consumers using socket.io-client 2.x remain compatible.
+
+const SOCKET_IO_SERVER_OPTIONS = {
+	allowEIO3: true,
+	cookie: {
+		name: 'io',
+		path: '/',
+		httpOnly: true,
+		sameSite: 'strict'
+	},
+	cors: {
+		origin: true,
+		credentials: true
+	},
+	maxHttpBufferSize: 1e8
+};
 
 /**
  * Builds express server instances.
@@ -482,7 +500,7 @@ class ExpressServer {
 
 		if (is.string(this.#templatePath) && pageKeys.some(() => true)) {
 			app.set('views', this.#templatePath);
-			app.engine('.hbs', expressHandlebars({extname: '.hbs'}));
+			app.engine('.hbs', handlebarsEngine({ extname: '.hbs', defaultLayout: false }));
 			app.set('view engine', '.hbs');
 
 			pageKeys.forEach((key) => {
@@ -586,7 +604,7 @@ class ExpressServer {
 		const socketSubscriptionKeys = Object.keys(this.#socketSubscriptionMap);
 
 		if (socketRequestKeys.some(() => true) || socketSubscriptionKeys.some(() => true) || this.#socketEmitters.some(() => true)) {
-			const io = new SocketIOServer(server);
+			const io = new SocketIOServer(server, SOCKET_IO_SERVER_OPTIONS);
 
 				this.#socketEmitters.forEach((emitterData) => {
 					startStack.push(
@@ -619,13 +637,13 @@ class ExpressServer {
 			io.on('connection', (socket) => {
 				if (logger.isInfoEnabled()) {
 					logger.info('Socket.io client [', socket.id, '] at', socket.conn.remoteAddress, 'connected on port', port);
-					logger.info('Socket.io now has', Object.keys(socket.adapter.sids).length, 'connections');
+					logger.info('Socket.io now has', socket.adapter.sids.size, 'connections');
 				}
 
 				socket.on('disconnect', () => {
 					if (logger.isInfoEnabled()) {
 						logger.info('Socket.io client [', socket.id, '] at', socket.conn.remoteAddress, 'on port', port, 'disconnected');
-						logger.info('Socket.io now has', Object.keys(socket.adapter.sids).length, 'connections');
+						logger.info('Socket.io now has', socket.adapter.sids.size, 'connections');
 					}
 				});
 
