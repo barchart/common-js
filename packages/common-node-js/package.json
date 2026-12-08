@@ -67,16 +67,13 @@
     "express": "^5.2.1",
     "express-handlebars": "^9.0.1",
     "express-http-proxy": "^2.1.2",
-    "http-digest-client": "^0.0.3",
     "log4js": "^6.9.1",
     "multer": "^2.1.1",
     "mysql": "^2.18.1",
     "node-yaml-config": "^1.0.0",
-    "numeral": "^2.0.6",
     "pg": "^8.22.0",
     "socket.io": "^4.8.3",
-    "uuid": "^14.0.0",
-    "xml2js": "^0.6.2"
+    "uuid": "^14.0.0"
   },
   "devDependencies": {
     "jasmine": "^6.2.0",
