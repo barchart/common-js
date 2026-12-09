@@ -73,6 +73,28 @@ export default class ClientProvider extends Disposable {
 	}
 
 	/**
+	 * Disposes the provider and waits on any cleanup work to complete.
+	 *
+	 * @public
+	 * @async
+	 * @returns {Promise<void>}
+	 */
+	async disposeAsync() {
+		this.dispose();
+
+		return this._onDisposeAsync();
+	}
+
+	/**
+	 * @protected
+	 * @async
+	 * @returns {Promise<void>}
+	 */
+	async _onDisposeAsync() {
+
+	}
+
+	/**
 	 * Returns the database configuration (e.g. host, port, etc.).
 	 *
 	 * @public

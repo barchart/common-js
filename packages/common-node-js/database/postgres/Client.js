@@ -105,6 +105,29 @@ export default class Client extends Disposable {
 	}
 
 	/**
+	 * Disposes the current client and waits on any cleanup work
+	 * to complete.
+	 *
+	 * @public
+	 * @async
+	 * @returns {Promise<void>}
+	 */
+	async disposeAsync() {
+		this.dispose();
+
+		return this._onDisposeAsync();
+	}
+
+	/**
+	 * @protected
+	 * @async
+	 * @returns {Promise<void>}
+	 */
+	async _onDisposeAsync() {
+
+	}
+
+	/**
 	 * @protected
 	 * @override
 	 */

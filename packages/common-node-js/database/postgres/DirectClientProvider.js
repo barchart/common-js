@@ -83,6 +83,7 @@ export default class DirectClientProvider extends ClientProvider {
  */
 class DirectClient extends Client {
 	#pgClient;
+	#disposePromise;
 
 	/**
 	 * @param {*} pgClient - The pg client.
@@ -91,6 +92,21 @@ class DirectClient extends Client {
 		super(pgClient);
 
 		this.#pgClient = pgClient;
+		this.#disposePromise = null;
+
+		this.#pgClient.on('error', (e) => {
+			logger.error('Postgres client [', this.id, '] experienced an error', e);
+		});
+	}
+
+	/**
+	 * @protected
+	 * @override
+	 * @async
+	 * @returns {Promise<void>}
+	 */
+	async _onDisposeAsync() {
+		return this.#disposePromise;
 	}
 
 	/**
@@ -98,7 +114,8 @@ class DirectClient extends Client {
 	 * @override
 	 */
 	_onDispose() {
-		this.#pgClient.end();
+		this.#disposePromise = this.#pgClient.end();
+
 		this.#pgClient = null;
 
 		super._onDispose();

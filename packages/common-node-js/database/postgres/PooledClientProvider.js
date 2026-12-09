@@ -17,6 +17,7 @@ const logger = log4js.getLogger('common-node/database/postgres/PooledClientProvi
 export default class PooledClientProvider extends ClientProvider {
 	#pool;
 	#preparedStatementMap;
+	#disposePromise;
 
 	/**
 	 * @param {string} host - The host.
@@ -32,6 +33,7 @@ export default class PooledClientProvider extends ClientProvider {
 
 		this.#pool = new pg.Pool(this.getConfiguration());
 		this.#preparedStatementMap = {};
+		this.#disposePromise = null;
 
 		this.#pool.on('error', (e, client) => {
 			logger.error('Postgres connection pool experienced an error', e);
@@ -67,13 +69,28 @@ export default class PooledClientProvider extends ClientProvider {
 	}
 
 	/**
+	 * Waits for the connection pool to end. The pool does not end until every
+	 * {@link Client} it has provided is disposed (i.e. returned to the pool); so
+	 * any client which is never disposed will prevent the promise from resolving.
+	 * Idle connections may still be closing when the promise resolves.
+	 *
+	 * @protected
+	 * @override
+	 * @async
+	 * @returns {Promise<void>}
+	 */
+	async _onDisposeAsync() {
+		return this.#disposePromise;
+	}
+
+	/**
 	 * Runs disposal logic.
 	 *
 	 * @protected
 	 * @returns {*}
 	 */
 	_onDispose() {
-		this.#pool.end();
+		this.#disposePromise = this.#pool.end();
 		this.#pool = null;
 	}
 
@@ -102,7 +119,17 @@ class PooledClient extends Client {
 	constructor(pgClient, preparedStatementMap, releaseCallback) {
 		super(pgClient, preparedStatementMap);
 
-		this.#releaseCallback = releaseCallback;
+		const observer = (e) => {
+			logger.error('Postgres client [', this.id, '] experienced an error', e);
+		};
+
+		pgClient.on('error', observer);
+
+		this.#releaseCallback = () => {
+			pgClient.removeListener('error', observer);
+
+			releaseCallback();
+		};
 	}
 
 	/**
