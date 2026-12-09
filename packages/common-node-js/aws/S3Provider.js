@@ -159,7 +159,7 @@ export default class S3Provider extends Disposable {
 			try {
 				const data = await this.#s3.send(new ListObjectsV2Command(payload));
 
-				const results = data.Contents.map((item) => {
+				const results = (data.Contents || [ ]).map((item) => {
 					const transformed = { };
 
 					transformed.key = item.Key;

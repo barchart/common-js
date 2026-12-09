@@ -394,12 +394,14 @@ export default class SnsProvider extends Disposable {
 				throw { error };
 			}
 
-			logger.debug('Finished subscription query [', query, '] for prefix [', this.#configuration.prefix, '] with [', data.Subscriptions.length, '] results');
+			const subscriptions = data.Subscriptions || [ ];
 
-			const matches = data.Subscriptions.filter(s => s.Protocol === 'sqs')
+			logger.debug('Finished subscription query [', query, '] for prefix [', this.#configuration.prefix, '] with [', subscriptions.length, '] results');
+
+			const matches = subscriptions.filter(s => s.Protocol === 'sqs')
 				.filter(s => topicArnRegex.test(s.TopicArn));
 
-			counts.total = counts.total + data.Subscriptions.length;
+			counts.total = counts.total + subscriptions.length;
 			counts.matches = counts.matches + matches.length;
 
 			const currentResults = matches.map((m) => {
