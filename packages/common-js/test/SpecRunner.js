@@ -5116,7 +5116,6 @@
   AxiosHeaders.accessor([
     "Content-Type",
     "Content-Length",
-    "Content-Encoding",
     "Accept",
     "Accept-Encoding",
     "User-Agent",
@@ -5591,10 +5590,8 @@
       const handler = {
         fulfilled,
         rejected,
-        // Options from a class or template object are read as usual; a value
-        // only inherited from Object.prototype is ignored.
-        synchronous: options && utils_default.hasOwnInPrototypeChain(options, "synchronous") ? options.synchronous : false,
-        runWhen: options && utils_default.hasOwnInPrototypeChain(options, "runWhen") ? options.runWhen : null
+        synchronous: options ? options.synchronous : false,
+        runWhen: options ? options.runWhen : null
       };
       const internals = this[$internals2];
       if (this.handlers == null) {
@@ -6248,9 +6245,6 @@
     let end = baseURL.length;
     while (end > 0 && baseURL.charCodeAt(end - 1) === 47) {
       end--;
-    }
-    if (end === 0) {
-      return "/" + relativeURL.replace(/^[/\\\t\n\r]+/, "");
     }
     return baseURL.slice(0, end) + "/" + relativeURL.replace(/^\/+/, "");
   }
@@ -6961,8 +6955,6 @@
             }
             controller.enqueue(new Uint8Array(value));
           } catch (err) {
-            iterator2.return().catch(() => {
-            });
             _onFinish(err);
             throw err;
           }
@@ -7184,7 +7176,7 @@
   }
 
   // ../../node_modules/axios/lib/env/data.js
-  var VERSION = "1.22.0";
+  var VERSION = "1.21.1";
 
   // ../../node_modules/axios/lib/adapters/fetch.js
   var DEFAULT_CHUNK_SIZE = 64 * 1024;
@@ -7219,29 +7211,6 @@
       return !!fn2(...args);
     } catch (e) {
       return false;
-    }
-  };
-  var ignoreRejection = (result) => {
-    try {
-      if (result !== null && (typeof result === "object" || typeof result === "function")) {
-        const then = result.then;
-        if (isFunction2(then)) {
-          then.call(result, void 0, utils_default.noop);
-        }
-      }
-    } catch (e) {
-    }
-  };
-  var cancelProbeBody = (body) => {
-    if (body == null) {
-      return;
-    }
-    try {
-      const cancel = body.cancel;
-      if (isFunction2(cancel)) {
-        ignoreRejection(cancel.call(body));
-      }
-    } catch (e) {
     }
   };
   var maybeWithAuthCredentials = (url) => {
@@ -7288,18 +7257,11 @@
       });
       const hasContentType = request.headers.has("Content-Type");
       if (request.body != null) {
-        ignoreRejection(request.body.cancel());
+        request.body.cancel();
       }
       return duplexAccessed && !hasContentType;
     });
-    const supportsResponseStream = isResponseSupported && isReadableStreamSupported && test(() => {
-      const probeBody = new Response("").body;
-      try {
-        return utils_default.isReadableStream(probeBody);
-      } finally {
-        cancelProbeBody(probeBody);
-      }
-    });
+    const supportsResponseStream = isResponseSupported && isReadableStreamSupported && test(() => utils_default.isReadableStream(new Response("").body));
     const requestDefaults = Object.assign(/* @__PURE__ */ Object.create(null), DEFAULT_REQUEST_OPTIONS);
     if (isRequestSupported && !test(() => new Request(platform_default.origin, requestDefaults))) {
       delete requestDefaults.cache;
@@ -7681,13 +7643,6 @@
     };
   };
   var seedCache = /* @__PURE__ */ new Map();
-  var createdAdapters = /* @__PURE__ */ new WeakSet();
-  var createAdapter = (env) => {
-    const adapter2 = factory(env);
-    adapter2 && createdAdapters.add(adapter2);
-    return adapter2;
-  };
-  var isFetchAdapter = (adapter2) => createdAdapters.has(adapter2);
   var getFetch = (config) => {
     const env = /* @__PURE__ */ Object.create(null);
     const configuredEnv = config && utils_default.hasOwnProp(config, "env") && config.env;
@@ -7702,7 +7657,7 @@
     while (i--) {
       seed = seeds[i];
       target = map2.get(seed);
-      target === void 0 && map2.set(seed, target = i ? /* @__PURE__ */ new Map() : createAdapter(env));
+      target === void 0 && map2.set(seed, target = i ? /* @__PURE__ */ new Map() : factory(env));
       map2 = target;
     }
     return target;
@@ -7761,9 +7716,6 @@
     }
     return adapter2;
   }
-  function isBuiltinAdapter(adapter2) {
-    return !!adapter2 && (adapter2 === knownAdapters.xhr || adapter2 === knownAdapters.http || isFetchAdapter(adapter2));
-  }
   var adapters_default = {
     /**
      * Resolve an adapter from a list of adapter names or functions.
@@ -7771,40 +7723,11 @@
      */
     getAdapter,
     /**
-     * Check whether a resolved adapter is a built-in one.
-     * @type {Function}
-     */
-    isBuiltinAdapter,
-    /**
      * Exposes all known adapters
      * @type {Object<string, Function|Object>}
      */
     adapters: knownAdapters
   };
-
-  // ../../node_modules/axios/lib/core/assertValidRequestUrl.js
-  function assertValidRequestUrl(config, resolveAdapter) {
-    const url = utils_default.getSafeProp(config, "url");
-    if (url !== null && url !== void 0) {
-      return;
-    }
-    if (utils_default.getSafeProp(config, "baseURL")) {
-      return;
-    }
-    const adapter2 = resolveAdapter();
-    const httpAdapter = adapters_default.adapters.http;
-    if (httpAdapter && adapter2 === httpAdapter && utils_default.getSafeProp(config, "socketPath")) {
-      return;
-    }
-    if (!adapters_default.isBuiltinAdapter(adapter2)) {
-      return;
-    }
-    throw new AxiosError_default(
-      `Invalid URL: url cannot be ${url === null ? "null" : "undefined"} when baseURL is not set`,
-      AxiosError_default.ERR_INVALID_URL,
-      config
-    );
-  }
 
   // ../../node_modules/axios/lib/core/dispatchRequest.js
   function throwIfCancellationRequested(config) {
@@ -7830,7 +7753,6 @@
       config.headers.setContentType("application/x-www-form-urlencoded", false);
     }
     const adapter2 = adapters_default.getAdapter(config.adapter || defaults_default.adapter, config);
-    assertValidRequestUrl(config, () => adapter2);
     const now = resolveClock();
     const start = now();
     return adapter2(config).then(
@@ -8150,10 +8072,6 @@
     }
     getUri(config) {
       config = mergeConfig(this.defaults, config);
-      assertValidRequestUrl(
-        config,
-        () => adapters_default.getAdapter(config.adapter || defaults_default.adapter, config)
-      );
       const fullPath = buildFullPath(config.baseURL, config.url, config.allowAbsoluteUrls, config);
       return buildURL(fullPath, config.params, config.paramsSerializer);
     }
