@@ -31,11 +31,10 @@
     "node": ">=24.0.0"
   },
   "scripts": {
-    "build:cjs": "node ../../tools/build-cjs.mjs",
     "build:test-bundle": "node ../../tools/build-test-bundle.mjs",
     "lint": "eslint .",
     "lint:fix": "eslint --fix .",
-    "prepack": "yarn types && yarn build:cjs",
+    "prepack": "yarn types",
     "test": "yarn build:test-bundle && jasmine --config=jasmine.json",
     "types": "tsc -p tsconfig.types.json",
     "version": "yarn build:test-bundle && git add test/SpecRunner.js"

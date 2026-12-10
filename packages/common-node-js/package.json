@@ -31,10 +31,9 @@
     "node": ">=24.0.0"
   },
   "scripts": {
-    "build:cjs": "node ../../tools/build-cjs.mjs",
     "lint": "eslint .",
     "lint:fix": "eslint --fix .",
-    "prepack": "yarn types && yarn build:cjs",
+    "prepack": "yarn types",
     "test": "jasmine --config=jasmine.json",
     "types": "tsc -p tsconfig.types.json"
   },
