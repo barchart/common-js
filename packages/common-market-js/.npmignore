@@ -3,6 +3,7 @@
 example
 test
 node_modules
+/dist/
 
 .DS_Store
 .gitignore
