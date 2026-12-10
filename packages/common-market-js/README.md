@@ -12,8 +12,6 @@ A public library of common JavaScript utilities for working with market data.
 
 #### Market Utilities
 
-Import modules directly; the package supports ES modules, CommonJS, and generated TypeScript declarations.
-
 | Module | Purpose |
 | --- | --- |
 | `data/AssetClass.js` | Instrument asset classes. |
