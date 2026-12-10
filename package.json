@@ -18,6 +18,9 @@
   "workspaces": [
     "packages/*"
   ],
+  "engines": {
+    "node": ">=24.0.0"
+  },
   "scripts": {
     "clean": "lerna clean --yes && rm -rf node_modules",
     "lint": "eslint eslint.config.js packages",
