@@ -4,14 +4,16 @@
   "type": "module",
   "exports": {
     "./*": {
-      "types": "./types/*.d.ts",
-      "import": "./*.js",
-      "require": "./dist/cjs/*.js"
+      "import": {
+        "types": "./types/*.d.ts",
+        "default": "./*.js"
+      }
     },
     "./*.js": {
-      "types": "./types/*.d.ts",
-      "import": "./*.js",
-      "require": "./dist/cjs/*.js"
+      "import": {
+        "types": "./types/*.d.ts",
+        "default": "./*.js"
+      }
     }
   },
   "description": "Common classes, utilities, and functions for working with market data",
