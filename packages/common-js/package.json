@@ -4,16 +4,12 @@
   "type": "module",
   "exports": {
     "./*": {
-      "import": {
-        "types": "./types/*.d.ts",
-        "default": "./*.js"
-      }
+      "types": "./types/*.d.ts",
+      "default": "./*.js"
     },
     "./*.js": {
-      "import": {
-        "types": "./types/*.d.ts",
-        "default": "./*.js"
-      }
+      "types": "./types/*.d.ts",
+      "default": "./*.js"
     }
   },
   "description": "Library of common JavaScript utilities",
