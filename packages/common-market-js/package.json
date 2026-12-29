@@ -1,6 +1,6 @@
 {
   "name": "@barchart/common-market-js",
-  "version": "5.8.0",
+  "version": "6.0.0",
   "type": "module",
   "exports": {
     "./*": {
@@ -51,7 +51,7 @@
     "Browser"
   ],
   "dependencies": {
-    "@barchart/common-js": "^5.8.0"
+    "@barchart/common-js": "^6.0.0"
   },
   "devDependencies": {
     "esbuild": "^0.28.1",
